@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+    <meta charset="UTF-8">
+    <title>Իսպաներենի շեշտադրման մեծ թեստ</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #e60026; /* Կարմիր ֆոն */
+            color: #333;
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+        }
+        .container {
+            background-color: #ffda05; /* Դեղին կոնտեյներ */
+            max-width: 800px;
+            width: 100%;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+            border: 8px solid #ffda05;
+        }
+        h1 {
+            color: #e60026;
+            text-align: center;
+            text-transform: uppercase;
+            font-size: 2.5em;
+            text-shadow: 2px 2px #fff;
+            margin-bottom: 10px;
+        }
+        .instruction {
+            text-align: center;
+            font-size: 1.2em;
+            margin-bottom: 30px;
+            background: #fff;
+            padding: 10px;
+            border-radius: 10px;
+            color: #e60026;
+            font-weight: bold;
+        }
+        .quiz-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        .question {
+            background: #fff;
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 5px solid #e60026;
+        }
+        .word {
+            font-size: 16px;
+            font-weight: bold;
+            display: block;
+            margin-bottom: 10px;
+        }
+        button#checkBtn {
+            background-color: #e60026;
+            color: #ffda05;
+            border: none;
+            padding: 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 22px;
+            font-weight: bold;
+            width: 100%;
+            margin-top: 30px;
+            transition: transform 0.2s;
+        }
+        button#checkBtn:hover {
+            transform: scale(1.02);
+            background-color: #333;
+            color: #fff;
+        }
+        .options label {
+            display: block;
+            margin: 5px 0;
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 5px;
+        }
+        .options label:hover {
+            background-color: #ffda05;
+        }
+        #result {
+            margin-top: 30px;
+            padding: 20px;
+            background: #fff;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 1.8em;
+            color: #e60026;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>¡EL GRAN TEST!</h1>
+    <p class="instruction">Ընտրիր ճիշտ տարբերակը (40 հարց)</p>
+    
+    <form id="quizForm">
+        <div id="questionsContainer" class="quiz-grid"></div>
+        <button type="button" id="checkBtn" onclick="checkQuiz()">ՍՏՈՒԳԵԼ ԱՐԴՅՈՒՆՔԸ</button>
+    </form>
+    <div id="result"></div>
+</div>
+
+<script>
+    const quizData = [
+        { q: "1. Հայրիկ", opt: ["Papa", "Papá"], cor: 1 },
+        { q: "2. Կարտոֆիլ", opt: ["Papa", "Papá"], cor: 0 },
+        { q: "3. Մայրիկ", opt: ["Mama", "Mamá"], cor: 1 },
+        { q: "4. Երեխա", opt: ["Bebe", "Bebé"], cor: 1 },
+        { q: "5. Նա խմում է", opt: ["Bebe", "Bebé"], cor: 0 },
+        { q: "6. Անգլերեն", opt: ["Ingles", "Inglés"], cor: 1 },
+        { q: "7. Միս", opt: ["Carne", "Carné"], cor: 0 },
+        { q: "8. Վկայական", opt: ["Carne", "Carné"], cor: 1 },
+        { q: "9. Սավան", opt: ["Sabana", "Sábana"], cor: 1 },
+        { q: "10. Սուրճ", opt: ["Cafe", "Café"], cor: 1 },
+        { q: "11. Ես խոսում եմ", opt: ["Hablo", "Habló"], cor: 0 },
+        { q: "12. Նա խոսեց", opt: ["Hablo", "Habló"], cor: 1 },
+        { q: "13. Ես երգում եմ", opt: ["Canto", "Cantó"], cor: 0 },
+        { q: "14. Նա երգեց", opt: ["Canto", "Cantó"], cor: 1 },
+        { q: "15. Ես պարում եմ", opt: ["Bailo", "Bailó"], cor: 0 },
+        { q: "16. Նա պարեց", opt: ["Bailo", "Bailó"], cor: 1 },
+        { q: "17. Ես նայում եմ", opt: ["Miro", "Miró"], cor: 0 },
+        { q: "18. Նա նայեց", opt: ["Miro", "Miró"], cor: 1 },
+        { q: "19. Ես հաղթում եմ", opt: ["Gano", "Ganó"], cor: 0 },
+        { q: "20. Նա հաղթեց", opt: ["Gano", "Ganó"], cor: 1 },
+        { q: "21. Այս (իգական)", opt: ["Esta", "Está"], cor: 0 },
+        { q: "22. Գտնվում է", opt: ["Esta", "Está"], cor: 1 },
+        { q: "23. Միայն", opt: ["Solo", "Sólo"], cor: 1 },
+        { q: "24. Մենակ", opt: ["Solo", "Sólo"], cor: 0 },
+        { q: "25. Գետ", opt: ["Rio", "Río"], cor: 1 },
+        { q: "26. Նա ծիծաղեց", opt: ["Rio", "Rió"], cor: 1 },
+        { q: "27. Քո", opt: ["Tu", "Tú"], cor: 0 },
+        { q: "28. Դու", opt: ["Tu", "Tú"], cor: 1 },
+        { q: "29. Այո", opt: ["Si", "Sí"], cor: 1 },
+        { q: "30. Եթե", opt: ["Si", "Sí"], cor: 0 },
+        { q: "31. Թեյ", opt: ["Te", "Té"], cor: 1 },
+        { q: "32. Քեզ", opt: ["Te", "Té"], cor: 0 },
+        { q: "33. Իմ", opt: ["Mi", "Mí"], cor: 0 },
+        { q: "34. Ինձ", opt: ["Mi", "Mí"], cor: 1 },
+        { q: "35. Ավելի", opt: ["Mas", "Más"], cor: 1 },
+        { q: "36. Բայց", opt: ["Mas", "Más"], cor: 0 },
+        { q: "37. Ոգևորություն", opt: ["Animo", "Ánimo"], cor: 1 },
+        { q: "38. Ես ավարտում եմ", opt: ["Termino", "Terminó"], cor: 0 },
+        { q: "39. Նա ավարտեց", opt: ["Termino", "Termինó"], cor: 1 },
+        { q: "40. Իհարկե", opt: ["Claro que si", "Claro que sí"], cor: 1 }
+    ];
+
+    const container = document.getElementById('questionsContainer');
+
+    quizData.forEach((q, index) => {
+        const div = document.createElement('div');
+        div.className = 'question';
+        div.innerHTML = `
+            <span class="word">${q.q}</span>
+            <div class="options">
+                ${q.opt.map((opt, i) => `
+                    <label><input type="radio" name="q${index}" value="${i}"> ${opt}</label>
+                `).join('')}
+            </div>
+        `;
+        container.appendChild(div);
+    });
+
+    function checkQuiz() {
+        let score = 0;
+        quizData.forEach((q, index) => {
+            const selected = document.querySelector(`input[name="q${index}"]:checked`);
+            if (selected && parseInt(selected.value) === q.cor) score++;
+        });
+        const resDiv = document.getElementById('result');
+        resDiv.style.display = 'block';
+        resDiv.innerHTML = `Քո արդյունքը՝ ${score} / 40<br>${score > 30 ? "🌟 Գերազանց!" : "📚 Դեռ պետք է մարզվել"}`;
+        window.scrollTo(0, document.body.scrollHeight);
+    }
+</script>
+
+</body>
+</html>
